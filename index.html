@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Calculator</title>
+<style>
+*{box-sizing:border-box} body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top,#263956,#0c1220 65%);font-family:system-ui,sans-serif;color:#edf3ff}
+main{width:min(100%,380px);background:#151f30;border:1px solid #34435d;border-radius:28px;padding:24px;box-shadow:0 24px 70px #0008}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px} h1{font-size:18px;letter-spacing:.04em;margin:0} header span{color:#83a7d9;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.screen{background:#0b1423;border-radius:18px;padding:18px;margin-bottom:18px;text-align:right;min-height:112px;overflow:hidden} #history{height:22px;color:#91a6c3;font-size:14px} #display{font-size:clamp(30px,8vw,42px);font-weight:600;overflow-wrap:anywhere}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px} button{border:0;border-radius:14px;min-height:58px;background:#25344a;color:#f4f7ff;font:600 20px system-ui;cursor:pointer;transition:filter .15s,transform .1s} button:hover{filter:brightness(1.2)} button:active{transform:scale(.96)} button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.utility{background:#34455e;color:#cbdcf4}.operator{background:#394f72;color:#b8d8ff}.equals{background:#77b7ff;color:#10213a}.zero{grid-column:span 2} p{margin:18px 0 0;color:#91a6c3;font-size:12px;text-align:center;line-height:1.5}
+</style>
+</head>
+<body>
+<main aria-label="Calculator">
+<header><h1>Simple Calculator</h1><span>Everyday math</span></header>
+<svg role="img" aria-label="Calculator illustration" viewBox="0 0 300 60" style="display:block;width:100%;margin-bottom:12px;border-radius:10px"><rect width="300" height="60" fill="#315779"/><text x="24" y="40" fill="#cae4ff" font-size="28">+ × ÷ =</text><rect x="230" y="7" width="42" height="46" rx="6" fill="#b9dcff"/><rect x="236" y="13" width="30" height="11" rx="2" fill="#315779"/><path d="M238 32h6m5 0h6m5 0h6m-28 8h6m5 0h6m5 0h6" stroke="#315779" stroke-width="4"/></svg>
+<div class="screen" aria-live="polite"><div id="history"></div><div id="display">0</div></div>
+<div class="keys">
+<button class="utility" data-key="clear">AC</button><button class="utility" data-key="sign" aria-label="Change sign">+/-</button><button class="utility" data-key="back" aria-label="Backspace">⌫</button><button class="operator" data-key="/">÷</button>
+<button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button><button class="operator" data-key="*">×</button>
+<button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button class="operator" data-key="-">−</button>
+<button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button class="operator" data-key="+">+</button>
+<button class="zero" data-key="0">0</button><button data-key=".">.</button><button class="equals" data-key="=">=</button>
+</div>
+<p>Use your keyboard too · Enter to calculate · Esc to clear · Developed by Dewansh</p>
+</main>
+<script>
+let current='0', stored=null, op=null, fresh=false;
+const display=document.getElementById('display'), history=document.getElementById('history');
+const symbol={'/':'÷','*':'×','-':'−','+':'+'};
+function render(){display.textContent=current;history.textContent=op!==null?stored+' '+symbol[op]:''}
+function calculate(){if(op===null||stored===null)return;const b=Number(current);let result=op==='+'?stored+b:op==='-'?stored-b:op==='*'?stored*b:stored/b;current=Number.isFinite(result)?String(Number(result.toPrecision(12))):'Error';stored=null;op=null;fresh=true}
+function input(key){if(key==='clear'){current='0';stored=null;op=null;fresh=false}else if(key==='back'){if(!fresh){current=current.length>1?current.slice(0,-1):'0';if(current==='-')current='0'}}else if(key==='sign'){if(current!=='0'&&current!=='Error')current=current.startsWith('-')?current.slice(1):'-'+current}else if(/^[0-9.]$/.test(key)){if(current==='Error'||fresh){current=key==='.'?'0.':key;fresh=false}else if(key==='.'&&!current.includes('.'))current+='.';else if(key!=='.'&&current.length<15)current=current==='0'?key:current+key}else if(key==='='){calculate()}else if(symbol[key]&&current!=='Error'){if(op!==null&&!fresh)calculate();stored=Number(current);op=key;fresh=true}render()}
+document.querySelector('.keys').addEventListener('click',e=>{const button=e.target.closest('button');if(button)input(button.dataset.key)});
+document.addEventListener('keydown',e=>{let key=e.key;if(key==='Enter')key='=';if(key==='Escape')key='clear';if(key==='Backspace')key='back';if(/^[0-9.+*/=-]$/.test(key)||key==='clear'||key==='back'){e.preventDefault();input(key)}});
+</script>
+</body>
+</html>
